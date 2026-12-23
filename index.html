@@ -1534,5 +1534,29 @@ document.querySelectorAll('[data-soon]').forEach(function(a){a.addEventListener(
   resize();start();
 })();
 </script>
+
+<style>
+#kg-navtools{position:fixed;top:14px;right:14px;z-index:9999;display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(16,14,24,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#kg-navtools button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f5eedd;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s ease;padding:0}
+#kg-navtools button:hover{background:rgba(255,205,110,.22);border-color:rgba(255,205,110,.55);box-shadow:0 0 14px rgba(255,190,90,.45);transform:translateY(-1px)}
+#kg-navtools button:active{transform:scale(.94)}
+#kg-navtools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#kg-navtools .kg-spin svg{animation:kgspin .7s linear infinite}
+@keyframes kgspin{to{transform:rotate(360deg)}}
+@media(max-width:640px){#kg-navtools{top:10px;right:10px;padding:5px}#kg-navtools button{width:34px;height:34px}}
+</style>
+<div id="kg-navtools" role="navigation" aria-label="Page navigation">
+<button type="button" id="kg-back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" id="kg-fwd" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button type="button" id="kg-refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg></button>
+</div>
+<script>
+(function(){
+var b=document.getElementById('kg-back'),f=document.getElementById('kg-fwd'),r=document.getElementById('kg-refresh');
+if(b)b.addEventListener('click',function(){if(window.history.length>1){history.back();}else{location.hash='';}});
+if(f)f.addEventListener('click',function(){history.forward();});
+if(r)r.addEventListener('click',function(){r.classList.add('kg-spin');setTimeout(function(){location.reload();},350);});
+})();
+</script>
 </body>
 </html>
