@@ -1536,7 +1536,7 @@ document.querySelectorAll('[data-soon]').forEach(function(a){a.addEventListener(
 </script>
 
 <style>
-#kg-navtools{position:fixed;top:16px;right:16px;z-index:9999;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(28,22,44,.72),rgba(14,12,24,.62));backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,215,150,.28);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);animation:kgnavin .8s cubic-bezier(.2,.9,.25,1.2) both}
+#kg-navtools{position:fixed;top:78px;right:16px;z-index:9999;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(28,22,44,.72),rgba(14,12,24,.62));backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,215,150,.28);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);animation:kgnavin .8s cubic-bezier(.2,.9,.25,1.2) both}
 @keyframes kgnavin{from{opacity:0;transform:translateY(-16px) scale(.92)}to{opacity:1;transform:none}}
 #kg-navtools button{width:46px;height:46px;min-width:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.20),rgba(255,255,255,.05) 62%);color:#f7ecd2;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .28s cubic-bezier(.2,.9,.3,1.4),background .25s,border-color .25s,box-shadow .25s;padding:0;position:relative;overflow:hidden}
 #kg-navtools button::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.35) 50%,transparent 68%);transform:translateX(-120%);transition:transform .55s ease}
@@ -1550,7 +1550,7 @@ document.querySelectorAll('[data-soon]').forEach(function(a){a.addEventListener(
 @keyframes kgnudge-r{40%{transform:translateX(3px)}}
 #kg-navtools .kg-spin svg{animation:kgspin .7s linear infinite}
 @keyframes kgspin{to{transform:rotate(360deg)}}
-@media(max-width:640px){#kg-navtools{top:10px;right:10px;gap:6px;padding:6px 8px}#kg-navtools button{width:42px;height:42px;min-width:42px}#kg-navtools svg{width:19px;height:19px}}
+@media(max-width:640px){#kg-navtools{top:70px;right:10px;gap:6px;padding:6px 8px}#kg-navtools button{width:42px;height:42px;min-width:42px}#kg-navtools svg{width:19px;height:19px}}
 </style>
 <div id="kg-navtools" role="navigation" aria-label="Page navigation">
 <button type="button" id="kg-back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
