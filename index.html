@@ -625,12 +625,7 @@ body[data-theme="trial"]{--glow-a:rgba(214,41,118,.36);--glow-b:rgba(150,47,191,
   <div class="links">
     <a class="btn" href="https://www.instagram.com/kyugatha/" target="_blank" rel="noopener"><span class="brand-ico ig" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span>Instagram <span>par follow</span></a>
     <a class="btn ghost" href="https://to.mysocial.io/s/k-TiS9mV3" target="_blank" rel="noopener"><span class="brand-ico yt" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8.2v7.6c0 .8.9 1.3 1.6.9l6-3.8c.6-.4.6-1.4 0-1.8l-6-3.8c-.7-.4-1.6.1-1.6.9z" fill="#fff"/></svg></span>YouTube</a>
-    <div id="kg-navtools" role="navigation" aria-label="Page navigation">
-<button type="button" id="kg-back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button type="button" id="kg-fwd" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-<button type="button" id="kg-refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg></button>
-</div>
-  </div>
+      </div>
 </div>
 
 
@@ -1534,7 +1529,7 @@ document.querySelectorAll('[data-soon]').forEach(function(a){a.addEventListener(
 </script>
 
 <style>
-#kg-navtools{position:static;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(28,22,44,.72),rgba(14,12,24,.62));backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,215,150,.28);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);animation:kgnavin .8s cubic-bezier(.2,.9,.25,1.2) both}
+#kg-navtools{position:static;margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(28,22,44,.72),rgba(14,12,24,.62));backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,215,150,.28);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);animation:kgnavin .8s cubic-bezier(.2,.9,.25,1.2) both}
 @keyframes kgnavin{from{opacity:0;transform:translateY(-16px) scale(.92)}to{opacity:1;transform:none}}
 #kg-navtools button{width:46px;height:46px;min-width:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.20),rgba(255,255,255,.05) 62%);color:#f7ecd2;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .28s cubic-bezier(.2,.9,.3,1.4),background .25s,border-color .25s,box-shadow .25s;padding:0;position:relative;overflow:hidden}
 #kg-navtools button::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.35) 50%,transparent 68%);transform:translateX(-120%);transition:transform .55s ease}
@@ -1548,7 +1543,7 @@ document.querySelectorAll('[data-soon]').forEach(function(a){a.addEventListener(
 @keyframes kgnudge-r{40%{transform:translateX(3px)}}
 #kg-navtools .kg-spin svg{animation:kgspin .7s linear infinite}
 @keyframes kgspin{to{transform:rotate(360deg)}}
-@media(max-width:640px){#kg-navtools{gap:6px;padding:6px 8px}#kg-navtools button{width:42px;height:42px;min-width:42px}#kg-navtools svg{width:19px;height:19px}}
+@media(max-width:640px){.brand{flex-wrap:nowrap!important;gap:8px}.links{gap:6px;flex-wrap:nowrap}.links .btn{padding:8px 10px}#kg-navtools{gap:4px;padding:4px 6px}#kg-navtools button{width:36px;height:36px;min-width:36px}#kg-navtools svg{width:17px;height:17px}}
 </style>
 <script>
 (function(){
