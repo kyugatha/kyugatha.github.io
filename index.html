@@ -501,6 +501,92 @@ dialog.legal{background:#121218}
  text-transform:uppercase;color:var(--mute)}
 .portal-card:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 </style>
+<style id="v5-animated-bg">
+/* ===== v5 animated background: flowing colour glows + embers + fog =====
+   Theme rang body[data-theme] se badalte hain (router view ke hisaab se). */
+:root{
+ --glow-a:rgba(255,170,60,.34);   /* gold */
+ --glow-b:rgba(124,58,237,.38);   /* violet */
+ --glow-c:rgba(224,35,46,.26);    /* deep red */
+ --glow-d:rgba(45,212,191,.16);   /* teal hint */
+}
+body[data-theme="mythology"]{--glow-a:rgba(255,183,71,.42);--glow-b:rgba(217,119,6,.30);--glow-c:rgba(63,174,106,.20);--glow-d:rgba(255,220,150,.22)}
+body[data-theme="horror"]{--glow-a:rgba(224,35,46,.36);--glow-b:rgba(124,58,237,.44);--glow-c:rgba(255,122,60,.22);--glow-d:rgba(80,60,180,.28)}
+body[data-theme="skills"]{--glow-a:rgba(167,139,250,.42);--glow-b:rgba(124,58,237,.40);--glow-c:rgba(255,190,90,.22);--glow-d:rgba(45,212,191,.18)}
+body[data-theme="thumbnail"]{--glow-a:rgba(255,183,71,.38);--glow-b:rgba(224,35,46,.26);--glow-c:rgba(124,58,237,.26);--glow-d:rgba(255,220,150,.18)}
+body[data-theme="growth"]{--glow-a:rgba(61,199,132,.34);--glow-b:rgba(45,212,191,.26);--glow-c:rgba(124,58,237,.24);--glow-d:rgba(255,190,90,.16)}
+body[data-theme="bundle"]{--glow-a:rgba(255,190,90,.40);--glow-b:rgba(167,139,250,.36);--glow-c:rgba(224,35,46,.22);--glow-d:rgba(45,212,191,.16)}
+
+body{background:
+ radial-gradient(1100px 620px at 85% -10%,var(--glow-b),transparent 62%),
+ radial-gradient(900px 560px at -10% 22%,var(--glow-a),transparent 60%),
+ radial-gradient(1000px 700px at 50% 115%,var(--glow-c),transparent 62%),
+ linear-gradient(180deg,#0c0919,#07060f 42%,#040309);
+ transition:background 1.2s ease}
+
+.bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+/* behta hua aurora: bade blurred rang ke gole dheere-dheere ghoomte hain */
+.bg-fx .aurora{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform,opacity;mix-blend-mode:screen}
+.bg-fx .aurora.a1{width:62vmax;height:62vmax;left:-18vmax;top:-24vmax;
+ background:radial-gradient(circle at 40% 40%,var(--glow-a),transparent 65%);
+ animation:auroraFlow1 26s ease-in-out infinite alternate}
+.bg-fx .aurora.a2{width:58vmax;height:58vmax;right:-20vmax;top:-14vmax;
+ background:radial-gradient(circle at 60% 40%,var(--glow-b),transparent 65%);
+ animation:auroraFlow2 32s ease-in-out infinite alternate}
+.bg-fx .aurora.a3{width:54vmax;height:54vmax;left:16vw;bottom:-30vmax;
+ background:radial-gradient(circle at 50% 50%,var(--glow-c),transparent 65%);
+ animation:auroraFlow3 38s ease-in-out infinite alternate}
+.bg-fx .aurora.a4{width:36vmax;height:36vmax;right:6vw;bottom:-16vmax;
+ background:radial-gradient(circle at 50% 50%,var(--glow-d),transparent 65%);
+ animation:auroraFlow2 44s ease-in-out infinite alternate-reverse}
+@keyframes auroraFlow1{0%{transform:translate3d(0,0,0) scale(1);opacity:.85}
+ 50%{transform:translate3d(9vw,6vh,0) scale(1.18);opacity:1}
+ 100%{transform:translate3d(3vw,12vh,0) scale(1.05);opacity:.8}}
+@keyframes auroraFlow2{0%{transform:translate3d(0,0,0) scale(1.08);opacity:.9}
+ 50%{transform:translate3d(-10vw,8vh,0) scale(.94);opacity:1}
+ 100%{transform:translate3d(-4vw,14vh,0) scale(1.15);opacity:.82}}
+@keyframes auroraFlow3{0%{transform:translate3d(0,0,0) scale(1);opacity:.75}
+ 50%{transform:translate3d(12vw,-7vh,0) scale(1.2);opacity:.95}
+ 100%{transform:translate3d(-6vw,-12vh,0) scale(1.02);opacity:.8}}
+
+/* halki light rays upar se */
+.bg-fx .rays{position:absolute;inset:-20% -10% auto;height:70vh;opacity:.5;mix-blend-mode:screen;
+ background:conic-gradient(from 180deg at 50% -10%,
+  transparent 0deg,var(--glow-a) 14deg,transparent 30deg,
+  var(--glow-b) 48deg,transparent 66deg,var(--glow-a) 84deg,transparent 100deg,
+  var(--glow-c) 118deg,transparent 136deg);
+ -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 78%);
+ mask-image:linear-gradient(180deg,#000 0%,transparent 78%);
+ animation:raysSway 18s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes raysSway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+
+/* neeche behti dhundh (fog) */
+.bg-fx .fog{position:absolute;left:-30%;right:-30%;bottom:-12vh;height:42vh;opacity:.55;mix-blend-mode:screen;
+ background:
+  radial-gradient(46% 90% at 22% 100%,var(--glow-b),transparent 70%),
+  radial-gradient(42% 90% at 55% 100%,var(--glow-a),transparent 70%),
+  radial-gradient(46% 90% at 84% 100%,var(--glow-c),transparent 70%);
+ filter:blur(36px);animation:fogDrift 30s ease-in-out infinite alternate}
+@keyframes fogDrift{from{transform:translate3d(-3.5%,0,0)}to{transform:translate3d(3.5%,-2.5vh,0)}}
+
+/* taare / dust dots (purana layer, ab zyada saaf) */
+.bg-fx::before{opacity:.9}
+.bg-fx::after{opacity:.06}
+/* canvas embers sabse upar, content ke neeche */
+.bg-fx canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* kinaro par vignette taaki text saaf padhe */
+.bg-fx .vignette{position:absolute;inset:0;
+ background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(2,1,8,.55) 100%)}
+
+@media(max-width:760px){
+ .bg-fx .aurora{filter:blur(52px)}
+ .bg-fx .rays{opacity:.38}
+ .bg-fx .fog{opacity:.45}
+}
+@media(prefers-reduced-motion:reduce){
+ .bg-fx .aurora,.bg-fx .rays,.bg-fx .fog,.bg-fx::before{animation:none!important}
+}
+</style>
 </head>
 <body>
 
@@ -517,7 +603,7 @@ dialog.legal{background:#121218}
 </div>
 
 
-<div class="bg-fx" aria-hidden="true"></div>
+<div class="bg-fx" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div><div class="aurora a4"></div><div class="rays"></div><div class="fog"></div><canvas id="emberCanvas"></canvas><div class="vignette"></div></div>
 <section class="view home-view" id="view-home" aria-label="Kyu Gatha home">
  <div class="home-wrap">
   <p class="eyebrow">Kyu Gatha · Official Skills Store</p>
@@ -1289,6 +1375,100 @@ document.querySelectorAll('[data-soon]').forEach(function(a){a.addEventListener(
   }
   var h=(location.hash||'').slice(1);
   show(anchorView[h]||'home',h||null);
+})();
+</script>
+<script>
+/* v5 animated background: theme sync + rising ember particles */
+(function(){
+  var views={home:'view-home',mythology:'view-mythology',horror:'view-horror',
+    skills:'view-skills',thumbnail:'view-thumbnail',growth:'view-growth',bundle:'view-bundle'};
+  function currentTheme(){
+    for(var name in views){
+      var el=document.getElementById(views[name]);
+      if(el&&!el.hidden)return name;
+    }
+    return 'home';
+  }
+  function syncTheme(){document.body.setAttribute('data-theme',currentTheme());}
+  syncTheme();
+  if(window.MutationObserver){
+    var mo=new MutationObserver(syncTheme);
+    for(var name in views){
+      var el=document.getElementById(views[name]);
+      if(el)mo.observe(el,{attributes:true,attributeFilter:['hidden']});
+    }
+  }
+
+  var canvas=document.getElementById('emberCanvas');
+  if(!canvas||!canvas.getContext)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var ctx=canvas.getContext('2d');
+  var palettes={
+    home:['255,205,120','196,160,255','255,140,110','160,240,225'],
+    mythology:['255,214,140','255,183,71','190,242,200','255,240,200'],
+    horror:['255,120,100','196,160,255','255,170,90','150,130,255'],
+    skills:['196,160,255','255,205,120','160,240,225','230,210,255'],
+    thumbnail:['255,214,140','255,150,130','196,160,255','255,240,200'],
+    growth:['150,240,190','160,240,225','255,205,120','190,242,200'],
+    bundle:['255,214,140','196,160,255','255,150,130','160,240,225']
+  };
+  var W=0,H=0,parts=[],raf=null,running=true;
+  function resize(){
+    var dpr=Math.min(window.devicePixelRatio||1,1.5);
+    W=window.innerWidth;H=window.innerHeight;
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var count=Math.max(34,Math.min(78,Math.round(W/16)));
+    while(parts.length<count)parts.push(spawn(true));
+    parts.length=count;
+  }
+  function spawn(anywhere){
+    return{
+      x:Math.random()*W,
+      y:anywhere?Math.random()*H:H+12,
+      r:.8+Math.random()*2.1,
+      vy:.22+Math.random()*.65,
+      sway:Math.random()*Math.PI*2,
+      swaySpeed:.004+Math.random()*.01,
+      swayAmp:12+Math.random()*30,
+      a:.25+Math.random()*.65,
+      tw:Math.random()*Math.PI*2,
+      ci:(Math.random()*4)|0
+    };
+  }
+  function frame(){
+    if(!running){raf=null;return;}
+    ctx.clearRect(0,0,W,H);
+    var pal=palettes[document.body.getAttribute('data-theme')]||palettes.home;
+    ctx.globalCompositeOperation='lighter';
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i];
+      p.y-=p.vy;p.sway+=p.swaySpeed;p.tw+=.03;
+      var x=p.x+Math.sin(p.sway)*p.swayAmp*.28;
+      if(p.y<-14){parts[i]=spawn(false);continue;}
+      var alpha=p.a*(.65+.35*Math.sin(p.tw));
+      var grad=ctx.createRadialGradient(x,p.y,0,x,p.y,p.r*4.2);
+      grad.addColorStop(0,'rgba('+pal[p.ci]+','+alpha+')');
+      grad.addColorStop(.4,'rgba('+pal[p.ci]+','+(alpha*.35)+')');
+      grad.addColorStop(1,'rgba('+pal[p.ci]+',0)');
+      ctx.fillStyle=grad;
+      ctx.beginPath();ctx.arc(x,p.y,p.r*4.2,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='rgba(255,246,230,'+Math.min(1,alpha+.15)+')';
+      ctx.beginPath();ctx.arc(x,p.y,p.r*.55,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){if(!raf&&running)raf=requestAnimationFrame(frame);}
+  document.addEventListener('visibilitychange',function(){
+    running=!document.hidden;
+    if(running)start();
+  });
+  var resizeTimer=null;
+  window.addEventListener('resize',function(){
+    clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,160);
+  },{passive:true});
+  resize();start();
 })();
 </script>
 </body>
