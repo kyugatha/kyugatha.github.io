@@ -1544,6 +1544,19 @@ document.querySelectorAll('[data-soon]').forEach(function(a){a.addEventListener(
 #kg-navtools .kg-spin svg{animation:kgspin .7s linear infinite}
 @keyframes kgspin{to{transform:rotate(360deg)}}
 @media(max-width:640px){.brand{flex-wrap:wrap!important;gap:8px}.links{gap:6px;flex-wrap:nowrap}.links .btn{padding:8px 10px}#kg-navtools{gap:4px;padding:4px 6px}#kg-navtools button{width:36px;height:36px;min-width:36px}#kg-navtools svg{width:17px;height:17px}}
+
+/* top bar extended */
+.brand{padding-top:16px!important;padding-bottom:16px!important;min-height:84px;align-items:center}
+@media(max-width:640px){
+ .brand{flex-wrap:nowrap!important;gap:6px;padding:14px 10px!important;min-height:76px}
+ .who{gap:8px}.who img{width:40px;height:40px}.who b{font-size:17px;white-space:nowrap}.who span{display:none!important}
+ .links{flex-wrap:nowrap!important;gap:6px;margin-left:auto}
+ .links .btn{padding:8px 10px;font-size:14px;white-space:nowrap}
+ .links .btn span:last-child{display:none}
+ #kg-navtools{gap:4px;padding:4px 6px;margin-left:0}
+ #kg-navtools button{width:34px;height:34px;min-width:34px}
+ #kg-navtools svg{width:16px;height:16px}
+}
 </style>
 <script>
 (function(){
