@@ -1,0 +1,39 @@
+# kyugatha.github.io
+
+Kyu Gatha ki website. Ye repo jo bhi `main` branch mein hai, wahi website par dikhta hai (badlav aane mein ek do minute lagte hain).
+
+## Payment aur Facebook ka link kahan daalein
+
+File: `assets/site.js`, sabse upar `LINKS`.
+
+```js
+var LINKS = {
+  facebook:  '',   // Facebook page ka link
+  skill3d:   '',   // 3D Horror Skill, 499
+  kit:       '',   // Voice aur Character Kit, 299
+  atoz:      '',   // A to Z Set, 999
+  skill2d:   'files/kyu-gatha-2d-horror.zip',
+  skillmyth: 'files/kyu-gatha-mythology.zip'
+};
+```
+
+Link quotes ke beech daalte hi button apne aap chalu ho jaata hai. Khaali ho to "Launch ki khabar" ya "jald" dikhta hai.
+
+## Kaunsi file kya hai
+
+| Jagah | Kya hai |
+|---|---|
+| `index.html` | Saare page: Home, Skill Store, Mythology, Horror, 2D, 3D, Legal |
+| `assets/site.css` | Rang, font, design |
+| `assets/site.js` | Page badalna, back, forward, refresh, buttons, LINKS |
+| `assets/bg.js` | Peeche ki chalti dhund aur chingaari |
+| `assets/touch.js` | Tap effect. Size badalna ho to upar `var Z = .56;` |
+| `assets/prompts.js` | Free prompts aur 12 styles |
+| `assets/img`, `assets/video`, `assets/fonts` | Tasveerein, chhote video, fonts (fonts ka licence: `assets/fonts/OFL.txt`) |
+| `files/` | Free skills ki ZIP |
+
+## Dhyan rakhein
+
+- **Paid ZIP is repo mein kabhi na daalein.** Ye repo sabke liye khula hai, koi bhi file free mein utaar sakta hai. Paid files sirf payment wali jagah par rakhein.
+- Purani website `old-design` branch mein surakshit hai.
+- GitHub Pages online dukaan chalane ke liye nahi hai. Bechna shuru karne se pehle site ko Cloudflare Pages jaisi jagah par le jaayein.

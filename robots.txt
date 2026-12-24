@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kyugatha.github.io/sitemap.xml

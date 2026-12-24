@@ -1,0 +1,258 @@
+/* ===================== YAHAN BADLEIN =====================
+   Link aate hi quotes ke beech daalein. Jab tak khaali hai,
+   button par "jald" wala message dikhega. */
+var LINKS = {
+  facebook:  '',   // aapke Facebook page ka link
+  skill3d:   '',   // 3D Horror Skill, 499 ka payment link
+  kit:       '',   // Voice aur Character Kit, 299 ka payment link
+  atoz:      '',   // A to Z Set, 999 ka payment link
+  skill2d:   'files/kyu-gatha-2d-horror.zip',   // free 2D skill ki file
+  skillmyth: 'files/kyu-gatha-mythology.zip'    // free mythology skill ki file
+};
+/* ========================================================= */
+
+/* Kyu Gatha: page badalna, back / forward / refresh, chalte buttons, packs, copy */
+(function () {
+  'use strict';
+
+  var TITLES = {
+    home: 'Kyu Gatha | Mythology aur horror ki animated reels',
+    skills: 'Skill Store | Kyu Gatha',
+    mythology: 'Mythology: sab kuch free | Kyu Gatha',
+    horror: 'Horror: 2D ya 3D | Kyu Gatha',
+    d2: '2D Horror, free | Kyu Gatha',
+    d3: '3D Horror packs | Kyu Gatha',
+    legal: 'Terms, privacy aur refund | Kyu Gatha'
+  };
+  /* har # kis page par khulta hai. Purane link bhi chalte rahein. */
+  var PAGE = {
+    home: 'home', reels: 'home', creators: 'home', brands: 'home', about: 'home', sawaal: 'home',
+    skills: 'skills', store: 'skills', request: 'skills', jald: 'skills', thumbnail: 'skills', growth: 'skills', trial: 'skills',
+    mythology: 'mythology', mskill: 'mythology', script: 'mythology', awaaz: 'mythology', master: 'mythology', styles: 'mythology', caption: 'mythology', zaroori: 'mythology',
+    horror: 'horror',
+    'horror-2d': 'd2',
+    'horror-3d': 'd3', packs: 'd3', skill3d: 'd3', kit: 'd3', atoz: 'd3', bundle: 'd3',
+    legal: 'legal', terms: 'legal', privacy: 'legal', refund: 'legal', copyright: 'legal'
+  };
+  var SCROLL_TO = { thumbnail: 'jald', growth: 'jald', trial: 'jald', skill3d: 'packs', kit: 'packs', atoz: 'packs', bundle: 'packs' };
+  var PACK = { skill3d: 'skill3d', kit: 'kit', atoz: 'atoz', bundle: 'atoz' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var root = document.documentElement; root.classList.add('js');
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var store = {
+    get: function (k, d) { try { var v = sessionStorage.getItem('kg_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { sessionStorage.setItem('kg_' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- toast ---------- */
+  var toastEl = $('toast'), toastT;
+  function toast(m) {
+    toastEl.textContent = m; toastEl.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
+  }
+  window.kgToast = toast;
+
+  /* ---------- buttons: ungli jahan lagi, roshni wahin se ---------- */
+  var last = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  function lit(b, x, y) {
+    var r = b.getBoundingClientRect();
+    b.style.setProperty('--x', (x - r.left) + 'px'); b.style.setProperty('--y', (y - r.top) + 'px');
+    b.classList.remove('lit'); void b.offsetWidth; b.classList.add('lit');
+    clearTimeout(b._l); b._l = setTimeout(function () { b.classList.remove('lit'); }, 640);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    last = { x: e.clientX, y: e.clientY };
+    var b = e.target.closest('.btn,.icon,.moon,.tags button');
+    if (b && !b.disabled) lit(b, e.clientX, e.clientY);
+  }, { passive: true, capture: true });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var a = document.activeElement; if (!a || !a.getBoundingClientRect) return;
+    var r = a.getBoundingClientRect(); last = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    if (a.matches('.btn,.icon,.moon')) lit(a, last.x, last.y);
+  });
+
+  /* ---------- jab cheez screen par aaye ---------- */
+  function seen(el) {
+    el.classList.add('seen');
+    if (el.classList.contains('btn')) setTimeout(function () { el.classList.remove('seen'); }, 1300);
+  }
+  var watch = $$('.cl,.btn,.milega');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { seen(e.target); io.unobserve(e.target); } }); }, { threshold: .2 });
+    watch.forEach(function (el) { io.observe(el); });
+  } else watch.forEach(seen);
+
+  /* ---------- video: dikhe to chale, warna ruke ---------- */
+  var vids = $$('video[data-loop]');
+  function play(v) { if (v._band || RM.matches) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  if (vids.length && 'IntersectionObserver' in window) {
+    var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? play(e.target) : e.target.pause(); }); }, { threshold: .15 });
+    vids.forEach(function (v) { v.muted = true; vio.observe(v); });
+  }
+  $$('.rok').forEach(function (b) {
+    var v = b.parentNode.querySelector('video');
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      v._band = !v.paused; if (v.paused) { v._band = false; v.play(); } else v.pause();
+      b.setAttribute('aria-label', v._band ? 'Chalayein' : 'Rokein');
+      b.innerHTML = v._band ? '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    });
+  });
+
+  /* ---------- packs ---------- */
+  function pack(k) {
+    $$('.pk').forEach(function (p) { var on = p.dataset.pack === k; p.setAttribute('aria-checked', String(on)); p.tabIndex = on ? 0 : -1; });
+    $$('.pd').forEach(function (d) { d.hidden = d.dataset.pack !== k; });
+  }
+  $$('.pk').forEach(function (p, i, all) {
+    p.addEventListener('click', function () { pack(p.dataset.pack); });
+    p.addEventListener('keydown', function (e) {
+      var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); var n = all[(i + d + all.length) % all.length]; pack(n.dataset.pack); n.focus();
+    });
+  });
+
+  /* ---------- page badalna ---------- */
+  var cur = 0, max = 0, pos = {}, pts = {};
+  var back = $('nav-back'), fwd = $('nav-fwd'), ref = $('nav-refresh');
+  function here() {
+    var h = (location.hash || '').slice(1);
+    try { h = decodeURIComponent(h); } catch (e) {}
+    return PAGE[h] ? h : 'home';
+  }
+  function save() { store.set('max', max); store.set('pos', pos); store.set('pts', pts); }
+  function onoff(b, off) { var was = b.disabled; b.disabled = off; if (was && !off && ready) { b.classList.add('jaga'); setTimeout(function () { b.classList.remove('jaga'); }, 950); } }
+  var ready = false, shown = '';
+  function buttons() {
+    onoff(back, cur === 0 && PAGE[here()] === 'home');
+    onoff(fwd, cur >= max);
+  }
+  function show(h, y, smooth) {
+    var page = PAGE[h] || 'home';
+    $$('.view').forEach(function (v) { v.hidden = v.id !== 'view-' + page; });
+    root.dataset.page = page; document.title = TITLES[page];
+    if (PACK[h]) pack(PACK[h]);
+    var id = SCROLL_TO[h] || h, target = id !== 'home' && !document.getElementById('view-' + id) && id !== 'horror-2d' && id !== 'horror-3d' && id !== 'store' ? $(id) : null;
+    if (typeof y === 'number') window.scrollTo(0, y);
+    else if (target) target.scrollIntoView(smooth && !RM.matches ? { behavior: 'smooth' } : undefined);
+    else window.scrollTo(smooth && !RM.matches ? { top: 0, behavior: 'smooth' } : { top: 0 });
+    buttons();
+    if (shown !== page) { shown = page; document.dispatchEvent(new CustomEvent('kg:page', { detail: page })); }
+  }
+  /* page usi jagah se khulta hai jahan aapne chhua, aur wahin band hota hai */
+  function render(h, y, kind, pt) {
+    var same = shown === (PAGE[h] || 'home');
+    if (same || !kind || !document.startViewTransition || RM.matches || document.hidden) { show(h, y, same && kind === 'in'); return; }
+    pt = pt || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    root.dataset.vt = kind; root.style.setProperty('--px', pt.x + 'px'); root.style.setProperty('--py', pt.y + 'px');
+    var t = document.startViewTransition(function () { show(h, y); });
+    var clean = function () { delete root.dataset.vt; }; t.finished.then(clean, clean); if (t.ready && t.ready.catch) t.ready.catch(function () {});
+  }
+  function go(h) {
+    if (h === here() && location.hash) { render(h, undefined, 'in'); return; }
+    pos[cur] = window.scrollY; cur += 1; max = cur; pts[cur] = { x: last.x, y: last.y }; save();
+    history.pushState({ kg: cur }, '', '#' + h);
+    render(h, undefined, 'in', pts[cur]);
+  }
+  window.addEventListener('popstate', function (e) {
+    pos[cur] = window.scrollY;
+    if (e.state && typeof e.state.kg === 'number') {
+      var was = cur; cur = e.state.kg; save();
+      if (cur < was) render(here(), pos[cur] || 0, 'out', pts[was]); else render(here(), pos[cur] || 0, 'in', pts[cur]);
+    } else {
+      cur += 1; max = cur; save(); history.replaceState({ kg: cur }, ''); render(here());
+    }
+  });
+  function focusPage() { var v = document.querySelector('.view:not([hidden])'); v.tabIndex = -1; v.focus({ preventScroll: true }); }
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    var a = ev.target.closest('a[href^="#"]'); if (!a) return;
+    var h = a.getAttribute('href').slice(1);
+    if (h === 'main') { ev.preventDefault(); focusPage(); return; }
+    if (!PAGE[h]) return;
+    ev.preventDefault();
+    var btn = a.classList.contains('btn') && !RM.matches;
+    if (btn) setTimeout(function () { go(h); focusPage(); }, 150); else { go(h); focusPage(); }
+  });
+
+  back.addEventListener('click', function () {
+    if (cur > 0) { history.back(); return; }
+    var h = here(); if (PAGE[h] === 'home') return;
+    /* seedhe andar ke page par aaye the: back se home, forward se wapas yahin */
+    pos[1] = window.scrollY; pos[0] = 0; pts[1] = { x: last.x, y: last.y };
+    history.replaceState({ kg: 0 }, '', '#home'); history.pushState({ kg: 1 }, '', '#' + h);
+    cur = 1; max = 1; save(); history.back();
+  });
+  fwd.addEventListener('click', function () { if (cur < max) history.forward(); });
+  ref.addEventListener('click', function () { ref.classList.add('ghoom'); setTimeout(function () { location.reload(); }, 380); });
+  window.addEventListener('pagehide', function () { pos[cur] = window.scrollY; save(); });
+
+  /* ---------- LINKS: payment, free file, facebook ---------- */
+  $$('[data-link]').forEach(function (a) {
+    var u = LINKS[a.dataset.link], t = a.querySelector('.tx');
+    if (u) {
+      a.href = u; if (a.dataset.on && t) t.textContent = a.dataset.on;
+      if (/\.(zip|skill)$/i.test(u)) { a.setAttribute('download', ''); a.addEventListener('click', function () { toast('Download shuru. Jodne ke teen kadam neeche likhe hain.'); }); } else { a.target = '_blank'; a.rel = 'noopener'; }
+    } else if (a.dataset.msg) a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toast(a.dataset.msg); });
+  });
+  $$('.moon').forEach(function (m) { m.addEventListener('click', function () { toast(m.querySelector('b').textContent + ' jald aa raha hai.'); }); });
+
+  /* ---------- copy ---------- */
+  function oldCopy(text) {
+    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+    t.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok;
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-copy]'); if (!b) return;
+    var el = $(b.getAttribute('data-copy')); if (!el) return;
+    var text = el.tagName === 'TEXTAREA' ? el.value : el.textContent, tx = b.querySelector('.tx'), label = b.dataset.label || tx.textContent; b.dataset.label = label;
+    function done() {
+      tx.textContent = 'Copy ho gaya'; b.classList.add('done'); toast(b.getAttribute('data-msg') || 'Copy ho gaya. Ab Claude mein paste karein.');
+      clearTimeout(b._c); b._c = setTimeout(function () { tx.textContent = label; b.classList.remove('done'); }, 2000);
+    }
+    function fail() { if (oldCopy(text)) done(); else toast('Copy nahi hua. Text ko dabakar select karein.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
+  });
+
+  /* ---------- docks: neeche saare page, mythology mein upar uske hisse ---------- */
+  function move(dock, k) {
+    var links = $$('a', dock), t = dock.querySelector('.thumb');
+    links.forEach(function (a, i) { a.classList.toggle('on', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (k < 0) { t.style.opacity = 0; return; } t.style.opacity = 1;
+    t.style.width = links[k].offsetWidth + 'px'; t.style.transform = 'translateX(' + links[k].offsetLeft + 'px)';
+  }
+  var sub = $('dock'), dockM = $('maindock'), lastY = 0;
+  var subSecs = $$('a', sub).map(function (a) { return $(a.getAttribute('href').slice(1)); });
+  var pages = $$('a', dockM).map(function (a) { return a.dataset.pg.split(' '); });
+  function mark() {
+    var page = root.dataset.page, line = window.innerHeight * .42, k = 0, y = window.scrollY;
+    if (page === 'mythology') { subSecs.forEach(function (s, i) { if (s.getBoundingClientRect().top < line) k = i; }); move(sub, k); }
+    var want = page;
+    if (page === 'home') { var a = $('reels').getBoundingClientRect(), b = $('creators').getBoundingClientRect(), c = $('brands').getBoundingClientRect(); if (a.top < line && b.top > line) want = 'reels'; else if (c.top < line && c.bottom > line) want = 'brands'; }
+    k = -1; pages.forEach(function (p, i) { if (p.indexOf(want) > -1) k = i; }); move(dockM, k);
+    if (Math.abs(y - lastY) > 6) { dockM.classList.toggle('mini', y > lastY && y > 160); lastY = y; }
+  }
+  var tick = false;
+  window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; mark(); }); } }, { passive: true });
+  window.addEventListener('resize', mark); document.addEventListener('kg:page', function () { requestAnimationFrame(mark); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark);
+
+  /* ---------- shuruaat ---------- */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  pack('skill3d');
+  if (history.state && typeof history.state.kg === 'number') {
+    cur = history.state.kg; max = Math.max(cur, store.get('max', 0)); pos = store.get('pos', {}); pts = store.get('pts', {});
+    render(here(), pos[cur] || undefined);
+  } else { store.set('max', 0); store.set('pos', {}); store.set('pts', {}); history.replaceState({ kg: 0 }, ''); render(here()); }
+  ready = true;
+  /* prompts.js ke baad page ki lambai badalti hai, isliye jagah dobara lagao */
+  var y0 = pos[cur], chhua = false;
+  ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { chhua = true; }, { passive: true, once: true }); });
+  function wapas() { if (chhua) return; if (history.state && y0) window.scrollTo(0, y0); else if (location.hash) show(here()); }
+  document.addEventListener('DOMContentLoaded', wapas);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(wapas, 0); });
+})();
