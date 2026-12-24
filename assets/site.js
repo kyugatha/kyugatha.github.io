@@ -2,7 +2,7 @@
    Link aate hi quotes ke beech daalein. Jab tak khaali hai,
    button par "jald" wala message dikhega. */
 var LINKS = {
-  facebook:  '',   // aapke Facebook page ka link
+  facebook:  'https://www.facebook.com/profile.php?id=61596124123358',   // Facebook page
   skill3d:   '',   // 3D Horror Skill, 499 ka payment link
   kit:       '',   // Voice aur Character Kit, 299 ka payment link
   atoz:      '',   // A to Z Set, 999 ka payment link

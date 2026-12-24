@@ -181,11 +181,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-3;background:radial-grad
 
 /* ---------- darwaaze (Skill Store) ---------- */
 .portals{display:grid;gap:10px}
-.portal{position:relative;display:block;text-decoration:none;width:min(84vw,440px);-webkit-tap-highlight-color:transparent}
+.portal{position:relative;display:block;text-decoration:none;width:min(84vw,440px);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .portal:nth-child(odd){margin-left:-9vw}.portal:nth-child(even){margin-left:auto;margin-right:-9vw;margin-top:-6vw}
-.portal .disc{display:block;aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;transition:transform .6s var(--spring);background:#0c1230}
+/* clip-path zaroori hai: iPhone (Safari) dabate waqt hilti tasveer par gol overflow chhod deta hai aur gola chaukor dikhta hai */
+.portal .disc{display:block;aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;isolation:isolate;-webkit-clip-path:circle(50%);clip-path:circle(50%);transition:transform .6s var(--spring);background:#0c1230}
 .portal .disc img,.portal .disc video{width:100%;height:100%;object-fit:cover}
 .portal .halo{position:absolute;inset:-5%;aspect-ratio:1;border-radius:50%;filter:blur(16px);animation:ghoom 13s linear infinite;opacity:.9}
+.p-myth .disc{background:#0c1230 url(img/sandhya.webp) center/cover}
 .p-myth .halo{background:conic-gradient(#ffcf3a,#ff7a1a 20%,transparent 42%,#ffcf3a 62%,#ff4d6d 80%,#ffcf3a)}
 .p-horr .halo{background:conic-gradient(#ff2a12,#5a0a06 24%,transparent 44%,#ff5a1a 66%,#8b0f08 84%,#ff2a12);animation-direction:reverse}
 .portal .cap{position:absolute;left:0;right:0;bottom:3%;display:grid;justify-items:center;gap:12px}

@@ -2,13 +2,13 @@
 
 Kyu Gatha ki website. Ye repo jo bhi `main` branch mein hai, wahi website par dikhta hai (badlav aane mein ek do minute lagte hain).
 
-## Payment aur Facebook ka link kahan daalein
+## Payment ke link kahan daalein
 
 File: `assets/site.js`, sabse upar `LINKS`.
 
 ```js
 var LINKS = {
-  facebook:  '',   // Facebook page ka link
+  facebook:  'https://www.facebook.com/profile.php?id=61596124123358',
   skill3d:   '',   // 3D Horror Skill, 499
   kit:       '',   // Voice aur Character Kit, 299
   atoz:      '',   // A to Z Set, 999
