@@ -1,4 +1,6 @@
-# kyugatha.github.io
+# Kyu Gatha website
+
+Asli website: https://kyugatha-github-io.kyugatha.workers.dev (Cloudflare, `main` branch se apne aap banti hai). kyugatha.github.io kholne wale wahin bhej diye jaate hain.
 
 Kyu Gatha ki website. Ye repo jo bhi `main` branch mein hai, wahi website par dikhta hai (badlav aane mein ek do minute lagte hain).
 
