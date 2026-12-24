@@ -197,31 +197,32 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
 
   /* ---------- khareedna: QR ya UPI ID, phir WhatsApp ---------- */
   var RATE = { skill3d: ['3D Horror Skill', 499], kit: ['Voice aur Character Kit', 299], atoz: ['A to Z Set', 999] };
-  var PT = { 1: 'Aapka order', qr: 'QR scan kijiye', upi: 'UPI ID par bhejiye', ss: 'Screenshot bhejiye' };
+  var PT = { 1: 'Aapka order', qr: 'QR scan kijiye', upi: 'UPI ID par bhejiye', ss: 'Screenshot bhejiye', zip: 'ZIP WhatsApp par aayegi' };
   var box = $('pay'), ps = '1', how = 'qr', order = '', item = null;
   function payGo(k) {
     if (k === 'qr' || k === 'upi') how = k; ps = k;
     $$('[data-s]', box).forEach(function (s) { s.hidden = s.dataset.s !== k; });
-    $$('.pk3 li', box).forEach(function (l, i) { l.classList.toggle('on', i <= (k === 'ss' ? 1 : 0)); });
+    $$('.pk3 li', box).forEach(function (l, i) { l.classList.toggle('on', i <= (k === 'zip' ? 2 : k === 'ss' ? 1 : 0)); });
     $('pay-t').textContent = PT[k]; $('pay-b').style.visibility = k === '1' ? 'hidden' : ''; box.scrollTop = 0; $('pay-t').focus({ preventScroll: true });
   }
   function payOpen(k) {
     item = RATE[k]; order = 'KG-' + (1000 + Math.floor(Math.random() * 9000));
     $$('[data-p=rs]', box).forEach(function (e) { e.textContent = item[1]; }); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
-    $('pay-utr').value = ''; $('pay-e').textContent = '';
+    $('pay-on').textContent = order; $('pay-utr').value = ''; $('pay-e').textContent = '';
     if (/^\d{11,15}$/.test(PAY.whatsapp)) $('pay-no').textContent = 'Number: +' + PAY.whatsapp;
     if (box.showModal) box.showModal(); else box.setAttribute('open', ''); payGo('1');
   }
   function payBand() { if (box.close) box.close(); else box.removeAttribute('open'); }
   $$('[data-go]', box).forEach(function (b) { b.addEventListener('click', function () { payGo(b.dataset.go); }); });
-  $('pay-b').addEventListener('click', function () { payGo(ps === 'ss' ? how : '1'); });
-  $('pay-x').addEventListener('click', payBand);
+  $('pay-b').addEventListener('click', function () { payGo(ps === 'zip' ? 'ss' : ps === 'ss' ? how : '1'); });
+  $('pay-x').addEventListener('click', payBand); $('pay-ok').addEventListener('click', payBand);
   box.addEventListener('click', function (e) { if (e.target === box) payBand(); });
   window.addEventListener('popstate', function () { if (box.open) payBand(); });
   $('pay-utr').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); $('pay-e').textContent = ''; });
   function wa(a, e, u) {
     if (!/^\d{11,15}$/.test(PAY.whatsapp)) { e.preventDefault(); $('pay-e').textContent = 'Ye preview hai. WhatsApp number judte hi yahan se chat khulegi.'; return; }
     a.href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Namaste Kyu Gatha, maine payment kar di hai.\n\nOrder: ' + order + '\nPack: ' + item[0] + '\nAmount: ₹' + item[1] + (u ? '\nUTR: ' + u : '\n\nPayment ka screenshot bhej raha/rahi hoon.'));
+    setTimeout(function () { payGo('zip'); }, 700);
   }
   $('pay-wa').addEventListener('click', function (e) { var u = $('pay-utr').value; $('pay-e').textContent = ''; wa(this, e, u.length === 12 ? u : ''); });
   $('pay-wu').addEventListener('click', function (e) {

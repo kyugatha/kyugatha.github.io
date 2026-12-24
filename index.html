@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/khand-700.woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=cf3afd4b">
+<link rel="stylesheet" href="assets/site.css?v=60a05596">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Kyu Gatha", "url": "https://kyugatha-github-io.kyugatha.workers.dev/", "logo": "https://kyugatha-github-io.kyugatha.workers.dev/assets/img/icon-192.png", "email": "kyugatha@gmail.com", "sameAs": ["https://www.instagram.com/kyugatha/", "https://www.facebook.com/profile.php?id=61596124123358"]}</script>
 </head>
 <body>
@@ -305,12 +305,21 @@ PART [2] ke liye follow karein @[aapka_handle]
     <p class="nt">WhatsApp mein message taiyaar milega. Bas screenshot lagakar bhej dijiye. <span id="pay-no"></span></p>
     <p class="ya"><span>ya UTR number likhkar bhejiye</span></p>
     <div class="uw"><label class="sr" for="pay-utr">UTR number</label><input id="pay-utr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="12 ank ka UTR" aria-describedby="pay-e"><a class="go wa" id="pay-wu" href="#" target="_blank" rel="noopener">Bhejein</a></div><p class="er" id="pay-e" role="alert"></p>
+    <button class="go" type="button" data-go="zip">Bhej diya, aage badhein</button>
     <button class="wapas" type="button" id="pay-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Payment screen par wapas jaayein</button>
     <p class="nt">Payment hamare bank mein exact amount ke saath milne ke baad hi order verify hota hai. Phir 24 ghante ke andar ZIP usi WhatsApp chat mein aa jayegi. Der ho to <a href="mailto:kyugatha@gmail.com">kyugatha@gmail.com</a> par likhiye.</p>
   </section>
+  <section data-s="zip" hidden>
+    <p class="nt" style="font-size:1.06rem">WhatsApp par payment ka screenshot ya UTR bhej diya hai to aapka kaam poora. Ab ye hoga:</p>
+    <ol class="ag"><li><b>Payment check</b><span>Hum apne bank mein exact amount aur UTR milate hain.</span></li><li><b>Confirmation</b><span>WhatsApp par message aayega ki payment mil gayi.</span></li><li><b>ZIP file</b><span>Usi WhatsApp chat mein aapki <span data-p="naam"></span> ki ZIP aa jayegi, 24 ghante ke andar.</span></li></ol>
+    <dl><div><dt>Aapka order number</dt><dd id="pay-on"></dd><button class="cpy" type="button" data-copy="pay-on" data-msg="Copy ho gaya."><span class="tx">Copy</span></button></div></dl>
+    <p class="nt">ZIP ko kholna nahi hai, seedha Claude mein jodna hai. Tareeka ZIP ke saath milega. 24 ghante mein na aaye to order number ke saath <a href="mailto:kyugatha@gmail.com">kyugatha@gmail.com</a> par likhiye.</p>
+    <button class="go" type="button" id="pay-ok">Theek hai</button>
+    <button class="wapas" type="button" data-go="ss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Screenshot abhi bhejna hai</button>
+  </section>
 </div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/site.js?v=36b23ba0"></script>
+<script src="assets/site.js?v=62b614de"></script>
 <script src="assets/prompts.js?v=9a1e618a"></script>
 <script src="assets/bg.js?v=c1e85a1a"></script>
 <script src="assets/touch.js?v=3ee99033"></script>
