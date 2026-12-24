@@ -9,6 +9,9 @@ var LINKS = {
   skill2d:   'files/kyu-gatha-2d-horror.zip',   // free 2D skill ki file
   skillmyth: 'files/kyu-gatha-mythology.zip'    // free mythology skill ki file
 };
+/* WhatsApp number daalte hi khareedne wale button chalu ho jaate hain.
+   Desh ka code ke saath, bina + ke. Jaise 91XXXXXXXXXX. UPI ID aur QR index.html mein hain. */
+var PAY = { whatsapp: '918580902236' };
 /* ========================================================= */
 
 /* Kyu Gatha: page badalna, back / forward / refresh, chalte buttons, packs, copy */
@@ -190,9 +193,49 @@ var LINKS = {
   ref.addEventListener('click', function () { ref.classList.add('ghoom'); setTimeout(function () { location.reload(); }, 380); });
   window.addEventListener('pagehide', function () { pos[cur] = window.scrollY; save(); });
 
+  /* ---------- khareedna: QR ya UPI ID, phir WhatsApp ---------- */
+  var RATE = { skill3d: ['3D Horror Skill', 499], kit: ['Voice aur Character Kit', 299], atoz: ['A to Z Set', 999] };
+  var PT = { 1: 'Aapka order', qr: 'QR scan kijiye', upi: 'UPI ID par bhejiye', ss: 'Screenshot bhejiye' };
+  var box = $('pay'), ps = '1', how = 'qr', order = '', item = null;
+  function payGo(k) {
+    if (k === 'qr' || k === 'upi') how = k; ps = k;
+    $$('[data-s]', box).forEach(function (s) { s.hidden = s.dataset.s !== k; });
+    $$('.pk3 li', box).forEach(function (l, i) { l.classList.toggle('on', i <= (k === 'ss' ? 1 : 0)); });
+    $('pay-t').textContent = PT[k]; $('pay-b').style.visibility = k === '1' ? 'hidden' : ''; box.scrollTop = 0; $('pay-t').focus({ preventScroll: true });
+  }
+  function payOpen(k) {
+    item = RATE[k]; order = 'KG-' + (1000 + Math.floor(Math.random() * 9000));
+    $$('[data-p=rs]', box).forEach(function (e) { e.textContent = item[1]; }); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
+    $('pay-utr').value = ''; $('pay-e').textContent = '';
+    if (/^\d{11,15}$/.test(PAY.whatsapp)) $('pay-no').textContent = 'Number: +' + PAY.whatsapp;
+    if (box.showModal) box.showModal(); else box.setAttribute('open', ''); payGo('1');
+  }
+  function payBand() { if (box.close) box.close(); else box.removeAttribute('open'); }
+  $$('[data-go]', box).forEach(function (b) { b.addEventListener('click', function () { payGo(b.dataset.go); }); });
+  $('pay-b').addEventListener('click', function () { payGo(ps === 'ss' ? how : '1'); });
+  $('pay-x').addEventListener('click', payBand);
+  box.addEventListener('click', function (e) { if (e.target === box) payBand(); });
+  window.addEventListener('popstate', function () { if (box.open) payBand(); });
+  $('pay-utr').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); $('pay-e').textContent = ''; });
+  function wa(a, e, u) {
+    if (!/^\d{11,15}$/.test(PAY.whatsapp)) { e.preventDefault(); $('pay-e').textContent = 'Ye preview hai. WhatsApp number judte hi yahan se chat khulegi.'; return; }
+    a.href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Namaste Kyu Gatha, maine payment kar di hai.\n\nOrder: ' + order + '\nPack: ' + item[0] + '\nAmount: ₹' + item[1] + (u ? '\nUTR: ' + u : '\n\nPayment ka screenshot bhej raha/rahi hoon.'));
+  }
+  $('pay-wa').addEventListener('click', function (e) { var u = $('pay-utr').value; $('pay-e').textContent = ''; wa(this, e, u.length === 12 ? u : ''); });
+  $('pay-wu').addEventListener('click', function (e) {
+    var u = $('pay-utr').value;
+    if (u.length !== 12) { e.preventDefault(); $('pay-e').textContent = 'UTR number poore 12 ank ka hota hai. Na mile to screenshot bhej dijiye.'; $('pay-utr').focus(); return; }
+    wa(this, e, u);
+  });
+  $('pay-w').addEventListener('click', function () { payGo(how); });
+
   /* ---------- LINKS: payment, free file, facebook ---------- */
   $$('[data-link]').forEach(function (a) {
     var u = LINKS[a.dataset.link], t = a.querySelector('.tx');
+    if (!u && PAY.whatsapp && RATE[a.dataset.link]) {
+      if (t) t.textContent = a.dataset.on; a.removeAttribute('target'); a.href = '#horror-3d'; a.setAttribute('role', 'button');
+      a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); payOpen(a.dataset.link); }); return;
+    }
     if (u) {
       a.href = u; if (a.dataset.on && t) t.textContent = a.dataset.on;
       if (/\.(zip|skill)$/i.test(u)) { a.setAttribute('download', ''); a.addEventListener('click', function () { toast('Download shuru. Jodne ke teen kadam neeche likhe hain.'); }); } else { a.target = '_blank'; a.rel = 'noopener'; }
