@@ -11,7 +11,7 @@ var LINKS = {
 };
 /* WhatsApp number daalte hi khareedne wale button chalu ho jaate hain.
    Desh ka code ke saath, bina + ke. Jaise 91XXXXXXXXXX. UPI ID aur QR index.html mein hain. */
-var PAY = { whatsapp: '918580902236' };
+var PAY = { whatsapp: '919816511720' };
 /* GitHub Pages par dukaan chalana mana hai, isliye wahan khareedne wale button band rehte hain. */
 if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
 /* ========================================================= */
@@ -209,7 +209,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     item = RATE[k]; order = 'KG-' + (1000 + Math.floor(Math.random() * 9000));
     $$('[data-p=rs]', box).forEach(function (e) { e.textContent = item[1]; }); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
     $('pay-on').textContent = order; $('pay-utr').value = ''; $('pay-e').textContent = '';
-    if (/^\d{11,15}$/.test(PAY.whatsapp)) $('pay-no').textContent = 'Number: +' + PAY.whatsapp;
+    if (/^\d{11,15}$/.test(PAY.whatsapp)) $('pay-no').textContent = 'Number: +91 ' + PAY.whatsapp.slice(2) + '.';
     if (box.showModal) box.showModal(); else box.setAttribute('open', ''); payGo('1');
   }
   function payBand() { if (box.close) box.close(); else box.removeAttribute('open'); }
