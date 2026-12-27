@@ -78,7 +78,7 @@
       for (var i = 0; i < 5; i++) { var a = -Math.PI / 2 + (i - 2.5) * .5 + (R() - .5) * .3, s = (150 + R() * 130) * Z; F.push({ k: 'b', x: px, y: py, u: Math.cos(a) * s, w: Math.sin(a) * s, a: R() * 6, t: 0, d: 1.05 + R() * .5, r: (.75 + R() * .5) * .66 }); } chingari(px, py, 7, NEEL, 170, 40, .7);
     }
   };
-  var KAUN = { home: 'aankh', skills: 'aankh', legal: 'aankh', mythology: 'phool', horror: 'panja', d3: 'panja', d2: 'chamgaadad' };
+  var KAUN = { home: 'aankh', free: 'chamgaadad', legal: 'aankh', mythology: 'phool', d3: 'panja', d2: 'chamgaadad' };
   var prev = 0;
   function loop(n) {
     var dt = Math.min(.05, (n - prev) / 1000 || .016); prev = n; x.setTransform(d, 0, 0, d, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.shadowBlur = 0; x.clearRect(0, 0, vw, vh);

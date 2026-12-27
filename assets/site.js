@@ -3,8 +3,8 @@
    button par "jald" wala message dikhega. */
 var LINKS = {
   facebook:  'https://www.facebook.com/profile.php?id=61596124123358',   // Facebook page
-  skill3d:   '',   // 3D Horror Skill, 499 ka payment link
-  kit:       '',   // Voice aur Character Kit, 299 ka payment link
+  skill3d:   '',   // 3D Horror, 399 ka payment link
+  pro:       '',   // Pro, 699 ka payment link
   atoz:      '',   // A to Z Set, 999 ka payment link
   skill2d:   'files/kyu-gatha-2d-horror.zip',   // free 2D skill ki file
   skillmyth: 'files/kyu-gatha-mythology.zip'    // free mythology skill ki file
@@ -12,6 +12,12 @@ var LINKS = {
 /* WhatsApp number daalte hi khareedne wale button chalu ho jaate hain.
    Desh ka code ke saath, bina + ke. Jaise 91XXXXXXXXXX. UPI ID aur QR index.html mein hain. */
 var PAY = { whatsapp: '919816511720' };
+/* Referral code se kitne rupaye kam */
+var REF_OFF = 50;
+/* Nakal rokne ke liye: website sirf in pato par chalti hai, baaki sab yahan bhej diye jaate hain.
+   Naya domain lein to uska naam yahan zaroor jodein. */
+var ASLI = /(^|\.)kyugatha\.workers\.dev$|^localhost$|^127\.|claude|anthropic/i;
+if (location.hostname && !ASLI.test(location.hostname)) location.replace('https://kyugatha-github-io.kyugatha.workers.dev/');
 /* GitHub Pages par dukaan chalana mana hai, isliye wahan khareedne wale button band rehte hain. */
 if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
 /* ========================================================= */
@@ -21,26 +27,23 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   'use strict';
 
   var TITLES = {
-    home: 'Kyu Gatha | Mythology aur horror ki animated reels',
-    skills: 'Skill Store | Kyu Gatha',
+    home: 'Kyu Gatha | Horror aur mythology video banane ki skills',
+    free: 'Free skills | Kyu Gatha',
     mythology: 'Mythology: sab kuch free | Kyu Gatha',
-    horror: 'Horror: 2D ya 3D | Kyu Gatha',
     d2: '2D Horror, free | Kyu Gatha',
     d3: '3D Horror packs | Kyu Gatha',
     legal: 'Terms, privacy aur refund | Kyu Gatha'
   };
   /* har # kis page par khulta hai. Purane link bhi chalte rahein. */
   var PAGE = {
-    home: 'home', reels: 'home', creators: 'home', brands: 'home', about: 'home', sawaal: 'home',
-    skills: 'skills', store: 'skills', request: 'skills', jald: 'skills', thumbnail: 'skills', growth: 'skills', trial: 'skills',
+    home: 'home', reels: 'home', creators: 'home', brands: 'home', about: 'home', sawaal: 'home', machine: 'home', skills: 'home', store: 'home',
+    free: 'free', jodein: 'free', jald: 'free', request: 'free', thumbnail: 'free', growth: 'free', trial: 'free',
     mythology: 'mythology', mskill: 'mythology', script: 'mythology', awaaz: 'mythology', master: 'mythology', styles: 'mythology', caption: 'mythology', zaroori: 'mythology',
-    horror: 'horror',
     'horror-2d': 'd2',
-    'horror-3d': 'd3', packs: 'd3', skill3d: 'd3', kit: 'd3', atoz: 'd3', bundle: 'd3',
-    legal: 'legal', terms: 'legal', privacy: 'legal', refund: 'legal', copyright: 'legal'
+    'horror-3d': 'd3', horror: 'd3', packs: 'd3', skill3d: 'd3', pro: 'd3', kit: 'd3', atoz: 'd3', bundle: 'd3', dost: 'd3', tulna: 'd3',
+    legal: 'legal', terms: 'legal', privacy: 'legal', refund: 'legal', referral: 'legal', copyright: 'legal'
   };
-  var SCROLL_TO = { thumbnail: 'jald', growth: 'jald', trial: 'jald', skill3d: 'packs', kit: 'packs', atoz: 'packs', bundle: 'packs' };
-  var PACK = { skill3d: 'skill3d', kit: 'kit', atoz: 'atoz', bundle: 'atoz' };
+  var SCROLL_TO = { skills: 'creators', store: 'creators', request: 'jald', thumbnail: 'jald', growth: 'jald', trial: 'jald', skill3d: 'pack-skill3d', pro: 'pack-pro', kit: 'pack-pro', atoz: 'pack-atoz', bundle: 'pack-atoz' };
 
   var $ = function (id) { return document.getElementById(id); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -107,19 +110,6 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     });
   });
 
-  /* ---------- packs ---------- */
-  function pack(k) {
-    $$('.pk').forEach(function (p) { var on = p.dataset.pack === k; p.setAttribute('aria-checked', String(on)); p.tabIndex = on ? 0 : -1; });
-    $$('.pd').forEach(function (d) { d.hidden = d.dataset.pack !== k; });
-  }
-  $$('.pk').forEach(function (p, i, all) {
-    p.addEventListener('click', function () { pack(p.dataset.pack); });
-    p.addEventListener('keydown', function (e) {
-      var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
-      e.preventDefault(); var n = all[(i + d + all.length) % all.length]; pack(n.dataset.pack); n.focus();
-    });
-  });
-
   /* ---------- page badalna ---------- */
   var cur = 0, max = 0, pos = {}, pts = {};
   var back = $('nav-back'), fwd = $('nav-fwd'), ref = $('nav-refresh');
@@ -139,8 +129,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     var page = PAGE[h] || 'home';
     $$('.view').forEach(function (v) { v.hidden = v.id !== 'view-' + page; });
     root.dataset.page = page; document.title = TITLES[page];
-    if (PACK[h]) pack(PACK[h]);
-    var id = SCROLL_TO[h] || h, target = id !== 'home' && !document.getElementById('view-' + id) && id !== 'horror-2d' && id !== 'horror-3d' && id !== 'store' ? $(id) : null;
+    var id = SCROLL_TO[h] || h, target = id !== 'home' && !document.getElementById('view-' + id) && id !== 'horror-2d' && id !== 'horror-3d' && id !== 'horror' ? $(id) : null;
     if (typeof y === 'number') window.scrollTo(0, y);
     else if (target) target.scrollIntoView(smooth && !RM.matches ? { behavior: 'smooth' } : undefined);
     else window.scrollTo(smooth && !RM.matches ? { top: 0, behavior: 'smooth' } : { top: 0 });
@@ -196,9 +185,24 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   window.addEventListener('pagehide', function () { pos[cur] = window.scrollY; save(); });
 
   /* ---------- khareedna: QR ya UPI ID, phir WhatsApp ---------- */
-  var RATE = { skill3d: ['3D Horror Skill', 499], kit: ['Voice aur Character Kit', 299], atoz: ['A to Z Set', 999] };
+  var RATE = { skill3d: ['3D Horror', 399], pro: ['Pro', 699], atoz: ['A to Z', 999] };
   var PT = { 1: 'Aapka order', qr: 'QR scan kijiye', upi: 'UPI ID par bhejiye', ss: 'Screenshot bhejiye', zip: 'ZIP WhatsApp par aayegi' };
-  var box = $('pay'), ps = '1', how = 'qr', order = '', item = null;
+  var box = $('pay'), ps = '1', how = 'qr', order = '', item = null, ref2 = '', due = 0;
+  /* referral code: DOST- + order ke 4 ank + jaanch ka akshar. Asli jaanch order list se haath se hoti hai. */
+  function codeFor(n) { var k = 0; for (var i = 0; i < 4; i++) k += (i + 3) * (i + 2) * (+n[i] + 1); return 'DOST-' + n + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[k % 24]; }
+  function shareText(c) { return 'https://wa.me/?text=' + encodeURIComponent('Kyu Gatha ke 3D horror pack par ₹' + REF_OFF + ' kam karne ka code: ' + c + '\n\nhttps://kyugatha-github-io.kyugatha.workers.dev/#horror-3d'); }
+  window.kgCode = { banao: codeFor, bhejo: shareText };
+  function daam() {
+    due = item[1] - (ref2 ? REF_OFF : 0); $$('[data-p=rs]', box).forEach(function (e) { e.textContent = due; });
+    $('pay-s').hidden = !ref2; $('pay-s').textContent = '₹' + item[1];
+  }
+  $('pay-ra').addEventListener('click', function () {
+    var v = $('pay-rc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), m = /^DOST(\d{4})([A-Z])$/.exec(v), e = $('pay-re');
+    if (!v) { ref2 = ''; e.textContent = ''; e.className = 'er'; daam(); return; }
+    if (!m || codeFor(m[1]) !== 'DOST-' + m[1] + m[2]) { ref2 = ''; e.className = 'er'; e.textContent = 'Ye code sahi nahi hai. Dost se dobara poochh lijiye.'; daam(); return; }
+    ref2 = 'DOST-' + m[1] + m[2]; $('pay-rc').value = ref2; e.className = 'er ok'; e.textContent = 'Code lag gaya, ₹' + REF_OFF + ' kam ho gaye.'; daam();
+  });
+  $('pay-rc').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pay-ra').click(); } });
   function payGo(k) {
     if (k === 'qr' || k === 'upi') how = k; ps = k;
     $$('[data-s]', box).forEach(function (s) { s.hidden = s.dataset.s !== k; });
@@ -207,7 +211,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   }
   function payOpen(k) {
     item = RATE[k]; order = 'KG-' + (1000 + Math.floor(Math.random() * 9000));
-    $$('[data-p=rs]', box).forEach(function (e) { e.textContent = item[1]; }); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
+    ref2 = ''; $('pay-rc').value = ''; $('pay-re').textContent = ''; daam(); var mc = codeFor(order.slice(3)); $('pay-mc').textContent = mc; $('pay-share').href = shareText(mc); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
     $('pay-on').textContent = order; $('pay-utr').value = ''; $('pay-e').textContent = '';
     if (/^\d{11,15}$/.test(PAY.whatsapp)) $('pay-no').textContent = 'Number: +91 ' + PAY.whatsapp.slice(2) + '.';
     if (box.showModal) box.showModal(); else box.setAttribute('open', ''); payGo('1');
@@ -221,7 +225,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   $('pay-utr').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); $('pay-e').textContent = ''; });
   function wa(a, e, u) {
     if (!/^\d{11,15}$/.test(PAY.whatsapp)) { e.preventDefault(); $('pay-e').textContent = 'Ye preview hai. WhatsApp number judte hi yahan se chat khulegi.'; return; }
-    a.href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Namaste Kyu Gatha, maine payment kar di hai.\n\nOrder: ' + order + '\nPack: ' + item[0] + '\nAmount: ₹' + item[1] + (u ? '\nUTR: ' + u : '\n\nPayment ka screenshot bhej raha/rahi hoon.'));
+    a.href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Namaste Kyu Gatha, maine payment kar di hai.\n\nOrder: ' + order + '\nPack: ' + item[0] + '\nAmount: ₹' + due + (ref2 ? '\nReferral code: ' + ref2 + ' (dost ka order KG-' + ref2.slice(5, 9) + ')' : '') + (u ? '\nUTR: ' + u : '\n\nPayment ka screenshot bhej raha/rahi hoon.'));
     setTimeout(function () { payGo('zip'); }, 700);
   }
   $('pay-wa').addEventListener('click', function (e) { var u = $('pay-utr').value; $('pay-e').textContent = ''; wa(this, e, u.length === 12 ? u : ''); });
@@ -241,7 +245,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     }
     if (u) {
       a.href = u; if (a.dataset.on && t) t.textContent = a.dataset.on;
-      if (/\.(zip|skill)$/i.test(u)) { a.setAttribute('download', ''); a.addEventListener('click', function () { toast('Download shuru. Jodne ke teen kadam neeche likhe hain.'); }); } else { a.target = '_blank'; a.rel = 'noopener'; }
+      if (/\.(zip|skill)$/i.test(u)) { a.setAttribute('download', ''); a.addEventListener('click', function () { toast('Download shuru. Ab ise Claude mein jodiye.'); }); } else { a.target = '_blank'; a.rel = 'noopener'; }
     } else if (a.dataset.msg) a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toast(a.dataset.msg); });
   });
   $$('.moon').forEach(function (m) { m.addEventListener('click', function () { toast(m.querySelector('b').textContent + ' jald aa raha hai.'); }); });
@@ -278,18 +282,26 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     var page = root.dataset.page, line = window.innerHeight * .42, k = 0, y = window.scrollY;
     if (page === 'mythology') { subSecs.forEach(function (s, i) { if (s.getBoundingClientRect().top < line) k = i; }); move(sub, k); }
     var want = page;
-    if (page === 'home') { var a = $('reels').getBoundingClientRect(), b = $('creators').getBoundingClientRect(), c = $('brands').getBoundingClientRect(); if (a.top < line && b.top > line) want = 'reels'; else if (c.top < line && c.bottom > line) want = 'brands'; }
+    if (page === 'home') [['reels', 'reels'], ['machine', 'machine'], ['brands', 'brands']].forEach(function (q) { var r = $(q[0]).getBoundingClientRect(); if (r.top < line && r.bottom > line) want = q[1]; });
     k = -1; pages.forEach(function (p, i) { if (p.indexOf(want) > -1) k = i; }); move(dockM, k);
-    if (Math.abs(y - lastY) > 6) { dockM.classList.toggle('mini', y > lastY && y > 160); lastY = y; }
+    /* neeche jao: dock ek button ban jata hai. Upar aao: poora khul jata hai. */
+    var end = document.documentElement.scrollHeight - window.innerHeight; y = Math.max(0, Math.min(y, end));
+    if (y < 120) gol(false); else if (y - lastY > 8 && !dockM.contains(document.activeElement)) gol(true); else if (lastY - y > 6) gol(false);
+    if (Math.abs(y - lastY) > 6) lastY = y;
   }
+  var dockB = $('dockbtn'), khola = 0;
+  function gol(on) {
+    if (on && Date.now() - khola < 700) return; if (dockM.classList.contains('gol') === on) return;
+    dockM.classList.toggle('gol', on); dockB.classList.toggle('on', on); dockB.tabIndex = on ? 0 : -1; dockB.setAttribute('aria-expanded', String(!on)); dockM.inert = on;
+  }
+  dockB.addEventListener('click', function () { khola = Date.now(); gol(false); lastY = window.scrollY; });
   var tick = false;
   window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; mark(); }); } }, { passive: true });
-  window.addEventListener('resize', mark); document.addEventListener('kg:page', function () { requestAnimationFrame(mark); });
+  window.addEventListener('resize', mark); document.addEventListener('kg:page', function () { lastY = window.scrollY; khola = Date.now(); gol(false); requestAnimationFrame(mark); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark);
 
   /* ---------- shuruaat ---------- */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  pack('skill3d');
   if (history.state && typeof history.state.kg === 'number') {
     cur = history.state.kg; max = Math.max(cur, store.get('max', 0)); pos = store.get('pos', {}); pts = store.get('pts', {});
     render(here(), pos[cur] || undefined);
