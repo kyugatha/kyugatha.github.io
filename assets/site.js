@@ -32,6 +32,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     mythology: 'Mythology: sab kuch free | Kyu Gatha',
     d2: '2D Horror, free | Kyu Gatha',
     d3: '3D Horror packs | Kyu Gatha',
+    account: 'Aapka account | Kyu Gatha',
     legal: 'Terms, privacy aur refund | Kyu Gatha'
   };
   /* har # kis page par khulta hai. Purane link bhi chalte rahein. */
@@ -41,6 +42,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     mythology: 'mythology', mskill: 'mythology', script: 'mythology', awaaz: 'mythology', master: 'mythology', styles: 'mythology', caption: 'mythology', zaroori: 'mythology',
     'horror-2d': 'd2',
     'horror-3d': 'd3', horror: 'd3', packs: 'd3', skill3d: 'd3', pro: 'd3', kit: 'd3', atoz: 'd3', bundle: 'd3', dost: 'd3', tulna: 'd3',
+    account: 'account', login: 'account',
     legal: 'legal', terms: 'legal', privacy: 'legal', refund: 'legal', referral: 'legal', copyright: 'legal'
   };
   var SCROLL_TO = { skills: 'creators', store: 'creators', request: 'jald', thumbnail: 'jald', growth: 'jald', trial: 'jald', skill3d: 'pack-skill3d', pro: 'pack-pro', kit: 'pack-pro', atoz: 'pack-atoz', bundle: 'pack-atoz' };
@@ -187,7 +189,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   /* ---------- khareedna: QR ya UPI ID, phir WhatsApp ---------- */
   var RATE = { skill3d: ['3D Horror', 399], pro: ['Pro', 699], atoz: ['A to Z', 999] };
   var PT = { 1: 'Aapka order', qr: 'QR scan kijiye', upi: 'UPI ID par bhejiye', ss: 'Screenshot bhejiye', zip: 'ZIP WhatsApp par aayegi' };
-  var box = $('pay'), ps = '1', how = 'qr', order = '', item = null, ref2 = '', due = 0;
+  var box = $('pay'), ps = '1', how = 'qr', order = '', packK = '', item = null, ref2 = '', due = 0;
   /* referral code: DOST- + order ke 4 ank + jaanch ka akshar. Asli jaanch order list se haath se hoti hai. */
   function codeFor(n) { var k = 0; for (var i = 0; i < 4; i++) k += (i + 3) * (i + 2) * (+n[i] + 1); return 'DOST-' + n + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[k % 24]; }
   function shareText(c) { return 'https://wa.me/?text=' + encodeURIComponent('Kyu Gatha ke 3D horror pack par ₹' + REF_OFF + ' kam karne ka code: ' + c + '\n\nhttps://kyugatha-github-io.kyugatha.workers.dev/#horror-3d'); }
@@ -210,7 +212,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
     $('pay-t').textContent = PT[k]; $('pay-b').style.visibility = k === '1' ? 'hidden' : ''; box.scrollTop = 0; $('pay-t').focus({ preventScroll: true });
   }
   function payOpen(k) {
-    item = RATE[k]; order = 'KG-' + (1000 + Math.floor(Math.random() * 9000));
+    item = RATE[k]; packK = k; order = 'KG-' + (1000 + Math.floor(Math.random() * 9000));
     ref2 = ''; $('pay-rc').value = ''; $('pay-re').textContent = ''; daam(); var mc = codeFor(order.slice(3)); $('pay-mc').textContent = mc; $('pay-share').href = shareText(mc); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
     $('pay-on').textContent = order; $('pay-utr').value = ''; $('pay-e').textContent = '';
     if (/^\d{11,15}$/.test(PAY.whatsapp)) $('pay-no').textContent = 'Number: +91 ' + PAY.whatsapp.slice(2) + '.';
@@ -226,6 +228,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   function wa(a, e, u) {
     if (!/^\d{11,15}$/.test(PAY.whatsapp)) { e.preventDefault(); $('pay-e').textContent = 'Ye preview hai. WhatsApp number judte hi yahan se chat khulegi.'; return; }
     a.href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Namaste Kyu Gatha, maine payment kar di hai.\n\nOrder: ' + order + '\nPack: ' + item[0] + '\nAmount: ₹' + due + (ref2 ? '\nReferral code: ' + ref2 + ' (dost ka order KG-' + ref2.slice(5, 9) + ')' : '') + (u ? '\nUTR: ' + u : '\n\nPayment ka screenshot bhej raha/rahi hoon.'));
+    if (window.kgOrder) window.kgOrder(order, packK, ref2);
     setTimeout(function () { payGo('zip'); }, 700);
   }
   $('pay-wa').addEventListener('click', function (e) { var u = $('pay-utr').value; $('pay-e').textContent = ''; wa(this, e, u.length === 12 ? u : ''); });

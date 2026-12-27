@@ -1,7 +1,12 @@
 {
   "name": "kyugatha-github-io",
+  "main": "server/worker.js",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": ".", "not_found_handling": "404-page" }
+  // Google login chalu karne ke liye client ID yahan daalein (ye gupt nahi hoti)
+  "vars": { "GOOGLE_CLIENT_ID": "", "MAALIK": "kyugatha@gmail.com" },
+  // database pehli baar deploy hote hi apne aap banta hai
+  "d1_databases": [{ "binding": "DB", "database_name": "kyugatha-khaate" }],
+  "assets": { "directory": ".", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] }
 }

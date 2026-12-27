@@ -35,6 +35,10 @@ Link quotes ke beech daalte hi button apne aap chalu ho jaata hai. Khaali ho to 
 | `assets/img`, `assets/video`, `assets/fonts` | Tasveerein, chhote video, fonts (fonts ka licence: `assets/fonts/OFL.txt`) |
 | `files/` | Free skills ki ZIP |
 
+## Account aur login
+
+`server/worker.js` login, orders aur account ka server hai. Database (`kyugatha-khaate`) Cloudflare D1 mein apne aap banta hai. Google login ke liye `wrangler.jsonc` mein `GOOGLE_CLIENT_ID` daalein. Us ke baad kyugatha@gmail.com se login karne par account page mein "Dukaan" khulti hai, jahan se orders ka haal badalta hai.
+
 ## Dhyan rakhein
 
 - **Paid ZIP is repo mein kabhi na daalein.** Ye repo sabke liye khula hai, koi bhi file free mein utaar sakta hai. Paid files sirf payment wali jagah par rakhein.

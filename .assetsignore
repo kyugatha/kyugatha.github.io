@@ -5,3 +5,5 @@ node_modules
 wrangler.jsonc
 .assetsignore
 README.md
+server
+.dev.vars
