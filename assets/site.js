@@ -190,20 +190,23 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   var RATE = { skill3d: ['3D Horror', 399], pro: ['Pro', 699], atoz: ['A to Z', 999] };
   var PT = { 1: 'Aapka order', qr: 'QR scan kijiye', upi: 'UPI ID par bhejiye', ss: 'Screenshot bhejiye', zip: 'ZIP WhatsApp par aayegi' };
   var box = $('pay'), ps = '1', how = 'qr', order = '', packK = '', item = null, ref2 = '', due = 0;
-  /* referral code: DOST- + order ke 4 ank + jaanch ka akshar. Asli jaanch order list se haath se hoti hai. */
-  function codeFor(n) { var k = 0; for (var i = 0; i < 4; i++) k += (i + 3) * (i + 2) * (+n[i] + 1); return 'DOST-' + n + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[k % 24]; }
-  function shareText(c) { return 'https://wa.me/?text=' + encodeURIComponent('Kyu Gatha ke 3D horror pack par ₹' + REF_OFF + ' kam karne ka code: ' + c + '\n\nhttps://kyugatha-github-io.kyugatha.workers.dev/#horror-3d'); }
-  window.kgCode = { banao: codeFor, bhejo: shareText };
+  function shareText(c) { return 'https://wa.me/?text=' + encodeURIComponent('Kyu Gatha ke horror pack par ₹' + REF_OFF + ' kam karne ka code: ' + c + '\n\nhttps://kyugatha-github-io.kyugatha.workers.dev/#horror-3d'); }
+  window.kgCode = { bhejo: shareText };
   function daam() {
     due = item[1] - (ref2 ? REF_OFF : 0); $$('[data-p=rs]', box).forEach(function (e) { e.textContent = due; });
     $('pay-s').hidden = !ref2; $('pay-s').textContent = '₹' + item[1];
   }
+  /* code server se jaancha jaata hai. Ek order par ek hi code, par wahi code kitne bhi orders par chal sakta hai. */
   $('pay-ra').addEventListener('click', function () {
-    var v = $('pay-rc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), m = /^DOST(\d{4})([A-Z])$/.exec(v), e = $('pay-re');
-    if (!v) { ref2 = ''; e.textContent = ''; e.className = 'er'; daam(); return; }
-    if (!m || codeFor(m[1]) !== 'DOST-' + m[1] + m[2]) { ref2 = ''; e.className = 'er'; e.textContent = 'Ye code sahi nahi hai. Dost se dobara poochh lijiye.'; daam(); return; }
-    ref2 = 'DOST-' + m[1] + m[2]; $('pay-rc').value = ref2; e.className = 'er ok'; e.textContent = 'Code lag gaya, ₹' + REF_OFF + ' kam ho gaye.'; daam();
+    var v = $('pay-rc').value.trim(), e = $('pay-re'), b = this, mera = order; if (b.disabled) return;
+    ref2 = ''; daam(); e.className = 'er'; if (!v) { e.textContent = ''; return; }
+    b.disabled = true; e.textContent = 'Dekh rahe hain...'; e.className = 'er ok';
+    fetch('/api/code', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: v }) }).then(function (r) { return r.json(); }).then(function (o) {
+      if (mera !== order || ps !== '1') return; if (!o.code) { e.className = 'er'; e.textContent = o.galti || 'Code nahi laga. Dobara koshish kijiye.'; return; }
+      ref2 = o.code; $('pay-rc').value = ref2; e.textContent = 'Code lag gaya, ₹' + REF_OFF + ' kam ho gaye.'; daam();
+    }, function () { if (mera === order) { e.className = 'er'; e.textContent = 'Internet nahi mil raha. Dobara koshish kijiye.'; } }).then(function () { b.disabled = false; });
   });
+  $('pay-rc').addEventListener('input', function () { if (ref2 && this.value.trim().toUpperCase() !== ref2) { ref2 = ''; daam(); $('pay-re').textContent = ''; } });
   $('pay-rc').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pay-ra').click(); } });
   function payGo(k) {
     if (k === 'qr' || k === 'upi') how = k; ps = k;
@@ -213,7 +216,7 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   }
   function payOpen(k) {
     item = RATE[k]; packK = k; order = 'KG-' + (1000 + Math.floor(Math.random() * 9000));
-    ref2 = ''; $('pay-rc').value = ''; $('pay-re').textContent = ''; daam(); var mc = codeFor(order.slice(3)); $('pay-mc').textContent = mc; $('pay-share').href = shareText(mc); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
+    ref2 = ''; $('pay-rc').value = ''; $('pay-re').textContent = ''; daam(); var mc = window.kgMera || ''; $('pay-ap').hidden = !mc; $('pay-na').hidden = !!mc; $('pay-mc').textContent = mc; $('pay-share').href = shareText(mc); $$('[data-p=naam]', box).forEach(function (e) { e.textContent = item[0]; });
     $('pay-on').textContent = order; $('pay-utr').value = ''; $('pay-e').textContent = '';
     if (/^\d{11,15}$/.test(PAY.whatsapp)) $('pay-no').textContent = 'Number: +91 ' + PAY.whatsapp.slice(2) + '.';
     if (box.showModal) box.showModal(); else box.setAttribute('open', ''); payGo('1');
@@ -221,13 +224,13 @@ if (/\.github\.io$/.test(location.hostname)) PAY.whatsapp = '';
   function payBand() { if (box.close) box.close(); else box.removeAttribute('open'); }
   $$('[data-go]', box).forEach(function (b) { b.addEventListener('click', function () { payGo(b.dataset.go); }); });
   $('pay-b').addEventListener('click', function () { payGo(ps === 'zip' ? 'ss' : ps === 'ss' ? how : '1'); });
-  $('pay-x').addEventListener('click', payBand); $('pay-ok').addEventListener('click', payBand);
+  $('pay-x').addEventListener('click', payBand); $('pay-na').querySelector('a').addEventListener('click', payBand); $('pay-ok').addEventListener('click', payBand);
   box.addEventListener('click', function (e) { if (e.target === box) payBand(); });
   window.addEventListener('popstate', function () { if (box.open) payBand(); });
   $('pay-utr').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); $('pay-e').textContent = ''; });
   function wa(a, e, u) {
     if (!/^\d{11,15}$/.test(PAY.whatsapp)) { e.preventDefault(); $('pay-e').textContent = 'Ye preview hai. WhatsApp number judte hi yahan se chat khulegi.'; return; }
-    a.href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Namaste Kyu Gatha, maine payment kar di hai.\n\nOrder: ' + order + '\nPack: ' + item[0] + '\nAmount: ₹' + due + (ref2 ? '\nReferral code: ' + ref2 + ' (dost ka order KG-' + ref2.slice(5, 9) + ')' : '') + (u ? '\nUTR: ' + u : '\n\nPayment ka screenshot bhej raha/rahi hoon.'));
+    a.href = 'https://wa.me/' + PAY.whatsapp + '?text=' + encodeURIComponent('Namaste Kyu Gatha, maine payment kar di hai.\n\nOrder: ' + order + '\nPack: ' + item[0] + '\nAmount: ₹' + due + (ref2 ? '\nReferral code: ' + ref2 + ' (₹' + REF_OFF + ' kam)' : '') + (u ? '\nUTR: ' + u : '\n\nPayment ka screenshot bhej raha/rahi hoon.'));
     if (window.kgOrder) window.kgOrder(order, packK, ref2);
     setTimeout(function () { payGo('zip'); }, 700);
   }

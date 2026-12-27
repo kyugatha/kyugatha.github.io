@@ -13,17 +13,16 @@
     if ('google' in o) gid = o.google; me = o.user; var b = $('kh-btn');
     b.classList.toggle('andar', !!me); $('kh-ak').textContent = me ? me.naam.trim().charAt(0).toUpperCase() : ''; b.setAttribute('aria-label', me ? 'Aapka account, ' + me.naam : 'Login ya account');
     $('kh-login').hidden = !!me; $('kh-prof').hidden = !me; $('kh-g').hidden = !gid;
-    if (!me) { google(); return; }
+    if (!me) { window.kgMera = ''; dost(false); google(); return; }
     $('kh-naam').textContent = me.naam; $('kh-pata').textContent = me.pata; $('kh-m').hidden = !me.maalik;
     var L = $('kh-or'), os = o.orders || []; L.textContent = ''; $('kh-khaali').hidden = !!os.length;
     os.forEach(function (x) {
       var li = el('li'), a = el('div'); a.appendChild(el('b', '', x.pack)); a.appendChild(el('span', '', x.num + ', ' + new Date(x.bana * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })));
       li.appendChild(a); li.appendChild(el('strong', '', '₹' + x.amount)); li.appendChild(el('em', x.haal, HAAL[x.haal] || x.haal)); L.appendChild(li);
     });
-    var ok = os.filter(function (x) { return x.haal !== 'nahi-mila'; }), k = ok.filter(function (x) { return x.haal === 'ho-gaya'; })[0] || ok[ok.length - 1];
-    $('kh-code').hidden = !k; $('kh-band').hidden = !!k;
-    if (k) { var c = window.kgCode.banao(k.num.slice(3)); $('kh-c').textContent = c; $('kh-wa').href = window.kgCode.bhejo(c); $('kh-cn').textContent = k.haal === 'ho-gaya' ? 'Chalu hai. Dost ko har pack par ₹50 kam lagenge.' : 'Payment verify hote hi chalu ho jayega. Dost ko har pack par ₹50 kam lagenge.'; }
+    window.kgMera = me.code; ['kh-c', 'dost-c'].forEach(function (i) { $(i).textContent = me.code; }); $('kh-wa').href = $('dost-wa').href = window.kgCode.bhejo(me.code); dost(true);
   }
+  function dost(h) { $('dost-in').hidden = !h; $('dost-out').hidden = h; }
   function badlo(m) {
     mode = m; var n = m === 'naya'; $('kh-t1').setAttribute('aria-pressed', String(!n)); $('kh-t2').setAttribute('aria-pressed', String(n)); $('kh-nd').hidden = !n; $('kh-e').textContent = '';
     $('kh-ok').querySelector('.tx').textContent = n ? 'Account banayein' : 'Login karein'; $('kh-pl').textContent = n ? '6 ank ka PIN banaiye' : 'Aapka 6 ank ka PIN'; $('kh-pin').autocomplete = n ? 'new-password' : 'current-password'; $('kh-ph').textContent = n ? 'Ise yaad rakhiye. Bank ya UPI wala PIN mat rakhiye.' : 'Wahi PIN jo aapne account banate waqt rakha tha.';

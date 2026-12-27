@@ -15,6 +15,7 @@ function tables(db) {
     `CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY, naam TEXT NOT NULL, phone TEXT UNIQUE, pin TEXT, salt TEXT, google TEXT UNIQUE, email TEXT, bana INTEGER NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS session (tok TEXT PRIMARY KEY, uid INTEGER NOT NULL, tak INTEGER NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, uid INTEGER NOT NULL, num TEXT NOT NULL, pack TEXT NOT NULL, amount INTEGER NOT NULL, ref TEXT, haal TEXT NOT NULL DEFAULT 'check', bana INTEGER NOT NULL, UNIQUE(uid, num))`,
+    `CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, uid INTEGER NOT NULL UNIQUE)`,
     `CREATE TABLE IF NOT EXISTS rok (k TEXT PRIMARY KEY, n INTEGER NOT NULL, tak INTEGER NOT NULL)`
   ].map(q => db.prepare(q))).catch(e => { taiyaar = null; throw e; });
 }
@@ -39,11 +40,23 @@ async function andar(db, uid, env, url) {
   const u = await db.prepare('SELECT * FROM log WHERE id = ?').bind(uid).first();
   return j(await meri(db, u, env), 200, { 'set-cookie': cookie(t, SESSION, url) });
 }
+/* har account ka ek random code, pehli baar maangne par banta hai aur phir hamesha wahi rehta hai */
+const AK = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CODE = /^KYU-[A-HJKMNP-Z2-9]{5}$/;
+async function codeOf(db, uid) {
+  for (let i = 0; i < 6; i++) {
+    const r = await db.prepare('SELECT code FROM codes WHERE uid = ?').bind(uid).first(); if (r) return r.code;
+    const c = 'KYU-' + [...crypto.getRandomValues(new Uint32Array(5))].map(x => AK[x % AK.length]).join('');
+    await db.prepare('INSERT INTO codes (code, uid) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(c, uid).run();
+  }
+  throw new Error('code nahi bana');
+}
+const saafCode = c => { const v = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^KYU/, ''); return CODE.test('KYU-' + v) ? 'KYU-' + v : null; };
+const codeHai = async (db, c) => !!(c && await db.prepare('SELECT 1 FROM codes WHERE code = ?').bind(c).first());
 const maalik = (u, env) => !!(u && u.google && u.email && u.email === env.MAALIK);
 async function meri(db, u, env) {
   const g = env.GOOGLE_CLIENT_ID || ''; if (!u) return { user: null, google: g };
   const o = (await db.prepare('SELECT num, pack, amount, haal, bana FROM orders WHERE uid = ? ORDER BY id DESC LIMIT 30').bind(u.id).all()).results;
-  return { user: { naam: u.naam, pata: u.phone ? '+91 ' + u.phone.slice(0, 2) + '••••••' + u.phone.slice(-2) : u.email, maalik: maalik(u, env) }, google: g, orders: o.map(x => ({ ...x, pack: (PACK[x.pack] || [x.pack])[0] })) };
+  return { user: { naam: u.naam, pata: u.phone ? '+91 ' + u.phone.slice(0, 2) + '••••••' + u.phone.slice(-2) : u.email, maalik: maalik(u, env), code: await codeOf(db, u.id) }, google: g, orders: o.map(x => ({ ...x, pack: (PACK[x.pack] || [x.pack])[0] })) };
 }
 const saafNaam = n => String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
 
@@ -74,15 +87,19 @@ async function api(req, env, url) {
   let d; try { d = JSON.parse(raw || '{}') || {}; } catch { return galti('Message samajh nahi aaya.'); }
   const ip = (await sha('ip' + (req.headers.get('cf-connecting-ip') || '') + Math.floor(now() / DIN))).slice(0, 20);
 
+  if (path === 'code') {
+    if (await zyada(db, 'code:' + ip, 400, 900)) return galti('Bahut baar koshish ho gayi. Thodi der baad aaiye.', 429);
+    const c = saafCode(d.code); return await codeHai(db, c) ? j({ code: c, kam: REF_OFF }) : galti('Ye code sahi nahi hai. Ek baar milaakar dekhiye.', 404);
+  }
   if (path === 'naya' || path === 'login') {
     const phone = String(d.phone || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, ''), pin = String(d.pin || '');
     if (!/^[6-9]\d{9}$/.test(phone)) return galti('Mobile number 10 ank ka likhiye.');
     if (!/^\d{6}$/.test(pin)) return galti('PIN 6 ank ka hota hai.');
-    if (await zyada(db, 'ip:' + ip, 30, 900)) return galti('Bahut zyada koshish ho gayi. 15 minute baad aaiye.', 429);
+    if (await zyada(db, 'ip:' + ip, 300, 900)) return galti('Bahut zyada koshish ho gayi. 15 minute baad aaiye.', 429);
     if (path === 'naya') {
       const naam = saafNaam(d.naam); if (naam.length < 2) return galti('Apna naam likhiye.');
       if (/^(\d)\1{5}$/.test(pin) || '01234567890'.includes(pin) || '09876543210'.includes(pin)) return galti('Ye PIN bahut aasan hai. Koi aur chuniye.');
-      if (await zyada(db, 'naya:' + ip, 5, DIN)) return galti('Aaj is internet se bahut account ban chuke hain. Kal koshish kijiye.', 429);
+      if (await zyada(db, 'naya:' + ip, 400, DIN)) return galti('Aaj is internet se bahut account ban chuke hain. Kal koshish kijiye.', 429);
       const salt = rnd(16), r = await db.prepare('INSERT INTO log (naam, phone, pin, salt, bana) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id').bind(naam, phone, await pinHash(pin, salt), salt, now()).first();
       return r ? andar(db, r.id, env, url) : galti('Is number se account pehle se hai. Login kijiye.', 409);
     }
@@ -92,7 +109,7 @@ async function api(req, env, url) {
     await db.prepare('DELETE FROM rok WHERE k = ?').bind('ph:' + phone).run(); return andar(db, u.id, env, url);
   }
   if (path === 'google') {
-    if (await zyada(db, 'ip:' + ip, 30, 900)) return galti('Thodi der baad koshish kijiye.', 429);
+    if (await zyada(db, 'ip:' + ip, 300, 900)) return galti('Thodi der baad koshish kijiye.', 429);
     const g = await googleKaun(d.credential, env.GOOGLE_CLIENT_ID); if (!g) return galti('Google login nahi ho paya. Dobara koshish kijiye.', 401);
     const em = g.email_verified ? String(g.email || '').toLowerCase() : null;
     const r = await db.prepare('INSERT INTO log (naam, google, email, bana) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(google) DO UPDATE SET email = ?3 RETURNING id').bind(saafNaam(g.name) || 'Dost', g.sub, em, now()).first();
@@ -100,9 +117,9 @@ async function api(req, env, url) {
   }
   const u = await kaun(req, db); if (!u) return galti('Pehle login kijiye.', 401);
   if (path === 'logout') { await db.prepare('DELETE FROM session WHERE tok = ?').bind(await sha(tokOf(req))).run(); return j({ user: null, google: env.GOOGLE_CLIENT_ID || '' }, 200, { 'set-cookie': cookie('', 0, url) }); }
-  if (path === 'hatao') { await db.batch(['session WHERE uid', 'orders WHERE uid', 'log WHERE id'].map(q => db.prepare(`DELETE FROM ${q} = ?`).bind(u.id))); return j({ user: null, google: env.GOOGLE_CLIENT_ID || '' }, 200, { 'set-cookie': cookie('', 0, url) }); }
+  if (path === 'hatao') { await db.batch(['session WHERE uid', 'orders WHERE uid', 'codes WHERE uid', 'log WHERE id'].map(q => db.prepare(`DELETE FROM ${q} = ?`).bind(u.id))); return j({ user: null, google: env.GOOGLE_CLIENT_ID || '' }, 200, { 'set-cookie': cookie('', 0, url) }); }
   if (path === 'order') {
-    const ref = /^DOST-\d{4}[A-Z]$/.test(d.ref || '') ? d.ref : null;
+    const rc = saafCode(d.ref), ref = await codeHai(db, rc) ? rc : null;
     if (!Object.hasOwn(PACK, String(d.pack)) || !/^KG-\d{4}$/.test(d.order || '')) return galti('Order sahi nahi hai.');
     if (await zyada(db, 'or:' + u.id, 15, DIN)) return galti('Aaj ke liye bahut order ho gaye.', 429);
     await db.prepare('INSERT INTO orders (uid, num, pack, amount, ref, bana) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(u.id, d.order, d.pack, PACK[d.pack][1] - (ref ? REF_OFF : 0), ref, now()).run();

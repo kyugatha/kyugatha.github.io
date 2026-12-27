@@ -1,4 +1,4 @@
-/* Laalten wala hero, chalte ank, kahani ki machine, aur referral code */
+/* Laalten wala hero, chalte ank, aur kahani ki machine */
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,14 +62,4 @@
   }
   if (P[0]) { nayi(false); $('ghuma').addEventListener('click', function () { nayi(true); }); }
 
-  /* ---------- mera referral code ---------- */
-  var on1 = $('d-on');
-  if (on1) {
-    var nikaalo = function () {
-      var n = on1.value.replace(/\D/g, ''); $('d-e').textContent = '';
-      if (n.length !== 4) { $('d-out').hidden = true; $('d-e').textContent = 'Order number KG- aur 4 ank ka hota hai, jaise KG-1234.'; return; }
-      var c = window.kgCode.banao(n); $('d-c').textContent = c; $('d-wa').href = window.kgCode.bhejo(c); $('d-out').hidden = false;
-    };
-    $('d-go').addEventListener('click', nikaalo); on1.addEventListener('keydown', function (e) { if (e.key === 'Enter') nikaalo(); });
-  }
 })();
