@@ -509,3 +509,11 @@ html[data-page=free]{--dim:#b9ccd6}html[data-page=d2],html[data-page=legal],html
 .orl li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(255,200,180,.2)}.orl b{display:block;font:600 1.06rem/1.3 var(--btn)}.orl span{color:var(--dim);overflow-wrap:anywhere}.orl strong{font:700 1.7rem/1 var(--cover);color:var(--sona)}.orl em{grid-column:1/-1;font-style:normal;font-size:.98rem;color:#ffcf8a}.orl em.ho-gaya{color:#93e0a8}.orl em.nahi-mila{color:#ffb4a0}
 .orl select{min-height:44px;border-radius:12px;border:0;padding:0 10px;background:var(--kagaz);color:var(--syahi);font:600 .95rem var(--btn)}
 .khn{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:46px}.khn button{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--dim)}
+
+/* taiyaar kirdaar */
+.kgr{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px}
+@media(min-width:700px){.kgr{grid-template-columns:repeat(4,1fr);gap:26px 18px}}@media(min-width:1100px){.kgr{grid-template-columns:repeat(6,1fr)}}
+.kgb{position:relative;display:block;width:100%;padding:0;border:0;background:#0f0a12;border-radius:18px;overflow:hidden;aspect-ratio:9/11;cursor:pointer;touch-action:manipulation}
+.kgb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.kgb .dr{opacity:0;transition:opacity .22s}.kgb[aria-pressed=true] .dr{opacity:1}@media(hover:hover){.kgb:hover .dr{opacity:1}}
+.kgb:focus-visible{outline:3px solid #ffbe3b;outline-offset:3px}.kgr b{display:block;margin-top:9px;font-size:16px;line-height:1.25}.gn{font-size:20px;color:#ffbe3b}
+@media(prefers-reduced-motion:reduce){.kgb .dr{transition:none}}

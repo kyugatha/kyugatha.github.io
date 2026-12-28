@@ -62,4 +62,6 @@
   }
   if (P[0]) { nayi(false); $('ghuma').addEventListener('click', function () { nayi(true); }); }
 
+  /* taiyaar kirdaar: dabane par daravna roop */
+  document.querySelectorAll('.kgb').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }); });
 })();
