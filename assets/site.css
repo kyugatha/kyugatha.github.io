@@ -465,14 +465,15 @@ html[data-page=free]{--dim:#b9ccd6}html[data-page=d2],html[data-page=legal],html
 .pcs{display:grid;gap:34px}
 .pc{background:#170708;border-radius:28px;overflow:hidden;scroll-margin-top:12px;position:relative}
 .pc.pro{box-shadow:0 0 0 3px var(--sona),0 30px 80px -30px rgba(255,140,20,.6)}
-.pim{position:relative;height:200px}.pim img{width:100%;height:100%;object-fit:cover}.pim::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#170708)}
+.pim{position:relative;aspect-ratio:1080/770}.pim img{width:100%;height:100%;object-fit:cover}.pim::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,#170708)}
 .tag{position:absolute;left:20px;top:18px;z-index:1;font:600 .92rem/1 var(--btn);background:rgba(10,3,3,.8);color:#ffe9c4;padding:9px 13px;border-radius:10px}.pro .tag{background:var(--sona);color:#241102}
 .pin2{padding:0 22px 28px;margin-top:-34px;position:relative}
 .pin2 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .pin2 h3{font-size:clamp(2.7rem,11vw,3.4rem);line-height:.85}.dam{font:700 clamp(3rem,13vw,3.8rem)/.8 var(--cover);color:var(--sona)}.dam span{font-size:.6em}
 .pin2 .lead{margin-top:14px}.pin2 h4{font:600 1.06rem/1.3 var(--btn);color:#ffb59a;margin:26px 0 0}.pin2 .milega{margin-top:16px}.pin2 h4+.milega{margin-top:12px}.pin2 .milega b{color:var(--malai)}
 .pin2 .btn{width:100%}
-@media(min-width:1000px){.pcs{grid-template-columns:1fr 1fr;align-items:start}.pc.atoz{grid-column:1/-1;display:grid;grid-template-columns:.8fr 1.2fr}.pc.atoz .pim{height:100%}.pc.atoz .pim::after{background:linear-gradient(90deg,transparent 40%,#170708)}.pc.atoz .pin2{margin:0;padding:34px}.pin2 .btn{width:auto}}
+.kfoto{margin-top:20px;font-size:.95rem;line-height:1.45;color:#d9b9ad}
+@media(min-width:1000px){.pcs{grid-template-columns:1fr 1fr;align-items:start}.pc.atoz{grid-column:1/-1;display:grid;grid-template-columns:.8fr 1.2fr}.pc.atoz .pim{height:100%;aspect-ratio:auto}.pc.atoz .pim::after{background:linear-gradient(90deg,transparent 82%,#170708)}.pc.atoz .pin2{margin:0;padding:34px}.pin2 .btn{width:auto}}
 .tul{margin-top:24px;overflow-x:auto}.tul table{width:100%;border-collapse:collapse;max-width:860px}
 .tul th,.tul td{padding:13px 4px;border-bottom:1px solid rgba(255,200,180,.18);text-align:center;font-weight:400}.tul tbody th{text-align:left;line-height:1.35;padding-right:8px}
 .tul thead th{font:600 .88rem/1.2 var(--btn);vertical-align:bottom;width:19%}.tul thead th:first-child{width:auto}.tul thead b{display:block;font:700 1.5rem/1 var(--cover);color:var(--sona);margin-top:4px}
